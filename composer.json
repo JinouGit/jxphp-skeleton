@@ -2,12 +2,9 @@
     "name": "jinougit/jxphp-skeleton",
     "description": "A new website built with Jxphp",
     "type": "project",
-    "license": "proprietary",
-    "repositories": [
-        { "type": "git", "url": "git@github.com:JinouGit/jxphp.git" }
-    ],
+    "license": "MIT",
     "require": {
-        "jinougit/jxphp": "^1.3"
+        "jinougit/jxphp": "^1.4"
     },
     "scripts": {
         "post-create-project-cmd": ["@php jx setup"]
