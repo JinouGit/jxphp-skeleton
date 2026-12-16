@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance l'environnement local de Jxphp : MariaDB + serveur PHP
+# Lance l'environnement local de Jxphp : MariaDB + Mailpit + serveur PHP
 # Usage : ./start.sh [port]   (8000 par défaut)
 
 SCRIPT="$(readlink -f "$0")"
@@ -26,6 +26,26 @@ if [ -n "$(ss -ltnH "sport = :$PORT")" ]; then
     exit 1
 fi
 
+# Mailpit garde les emails du site au lieu de les envoyer (facultatif)
+MAILPIT_PID=""
+if ! command -v mailpit >/dev/null; then
+    echo "Mailpit : non installé, les emails ne partiront pas (paru -S mailpit-bin)"
+elif [ -n "$(ss -ltnH "sport = :1025")" ]; then
+    echo "Mailpit : déjà démarré, emails sur http://localhost:8025"
+else
+    mailpit >/dev/null 2>&1 &
+    MAILPIT_PID=$!
+    echo "Mailpit : emails sur http://localhost:8025"
+fi
+
+# Ctrl+C arrête aussi le Mailpit lancé ici
+stop_mailpit() {
+    [ -n "$MAILPIT_PID" ] && kill "$MAILPIT_PID" 2>/dev/null
+    MAILPIT_PID=""
+}
+trap stop_mailpit EXIT
+trap 'exit 130' INT TERM
+
 echo "Site    : http://localhost:$PORT  (Ctrl+C pour arrêter)"
 # opcache.revalidate_freq=0 : les modifications du code sont visibles tout de suite
-exec php -d opcache.revalidate_freq=0 -S "127.0.0.1:$PORT" -t public
+php -d opcache.revalidate_freq=0 -S "127.0.0.1:$PORT" -t public
